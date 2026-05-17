@@ -27,6 +27,15 @@ class CreateLectureRequest(BaseModel):
     explain: str | None = None
 
 
+class UpdateLectureRequest(BaseModel):
+    lid: int
+    title: str | None = None
+    explain_type: str | None = Field(
+        default=None, description="内容書式: plane / tex（省略時は null）"
+    )
+    explain: str | None = None
+
+
 class SwapLectureOrderRequest(BaseModel):
     lid_1: int
     lid_2: int

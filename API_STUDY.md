@@ -67,7 +67,21 @@
 - **Output(JSON)**:
   - `{ "result": true }`
 
-### B-2 レクチャ順変更
+### B-2 レクチャ更新
+- **Method/Path**: `POST /study/lectures/update`
+- **Input(JSON)**:
+  - `lid`(int, required): 更新対象のレクチャID
+  - `title`(string|null)
+  - `explain_type`(string|null, optional): 内容書式（`plane` / `tex`）。省略時は `null`
+  - `explain`(string|null)
+- **処理**:
+  - 対象が最上位講義（`pid is null`）の場合: `title` のみ更新（`explain_type` / `explain` は更新しない）
+  - 対象が子レクチャ（`pid is not null`）の場合: `title`, `explain_type`, `explain` を更新
+  - 対象が存在しない、または `is_deleted = true` の場合: `404`
+- **Output(JSON)**:
+  - `{ "result": true }`
+
+### B-3 レクチャ順変更
 - **Method/Path**: `POST /study/lectures/swap-order`
 - **Input(JSON)**:
   - `lid_1`(int, required)
@@ -78,7 +92,7 @@
 - **Output(JSON)**:
   - `{ "result": true }`
 
-### B-3 レクチャ削除
+### B-4 レクチャ削除
 - **Method/Path**: `POST /study/lectures/delete`
 - **Input(JSON)**:
   - `lid`(int, required)
@@ -87,7 +101,7 @@
 - **Output(JSON)**:
   - `{ "result": true }`
 
-### B-4 レクチャ情報取得(再帰ツリー)
+### B-5 レクチャ情報取得(再帰ツリー)
 - **Method/Path**: `GET /study/lectures/tree/{lid}`
 - **Input(Path)**:
   - `lid`(int): ルート講義ID

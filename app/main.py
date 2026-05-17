@@ -32,6 +32,7 @@ from app.schemas import (
     QuestionListResponse,
     ResultResponse,
     SwapLectureOrderRequest,
+    UpdateLectureRequest,
     UpdateQuestionRequest,
 )
 
@@ -350,6 +351,60 @@ def create_child_lecture(
         dorder=dorder,
         pid=body.parent_lid,
     )
+    return ResultResponse(result=True)
+
+
+@app.post("/study/lectures/update", response_model=ResultResponse)
+def update_lecture(
+    body: UpdateLectureRequest,
+    db: Connection = Depends(get_db),
+    aid: int = Depends(get_current_aid),
+) -> ResultResponse:
+    cur = db.cursor()
+    cur.execute(
+        """
+        select pid
+          from study.lectures
+         where aid = %s and id = %s and is_deleted = false
+        """,
+        (aid, body.lid),
+    )
+    row = cur.fetchone()
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lecture not found.")
+
+    if row["pid"] is None:
+        cur = db.execute(
+            """
+            update study.lectures
+               set title = %s
+             where aid = %s and id = %s and is_deleted = false
+            """,
+            (body.title, aid, body.lid),
+        )
+        scope = "top_update"
+    else:
+        cur = db.execute(
+            """
+            update study.lectures
+               set title = %s, explain_type = %s, explain = %s
+             where aid = %s and id = %s and is_deleted = false
+            """,
+            (body.title, body.explain_type, body.explain, aid, body.lid),
+        )
+        scope = "child_update"
+
+    _log_db_write(
+        "update",
+        "study.lectures",
+        aid,
+        cur.rowcount,
+        expect_rowcount=1,
+        lid=body.lid,
+        scope=scope,
+    )
+    if cur.rowcount == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lecture not found.")
     return ResultResponse(result=True)
 
 
