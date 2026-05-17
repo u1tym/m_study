@@ -21,7 +21,9 @@ class DeleteLectureRequest(BaseModel):
 class CreateLectureRequest(BaseModel):
     parent_lid: int
     title: str | None = None
-    explain_type: str | None = None
+    explain_type: str | None = Field(
+        default=None, description="内容書式: plane / tex（省略時は null）"
+    )
     explain: str | None = None
 
 
@@ -33,7 +35,7 @@ class SwapLectureOrderRequest(BaseModel):
 class LectureNode(BaseModel):
     lid: int
     ttl: str | None
-    typ: str | None
+    typ: str | None = Field(default=None, description="explain_type: plane / tex / null")
     exp: str | None
     chd: list["LectureNode"]
 

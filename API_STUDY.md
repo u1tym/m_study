@@ -57,7 +57,7 @@
 - **Input(JSON)**:
   - `parent_lid`(int, required)
   - `title`(string|null)
-  - `explain_type`(string|null)
+  - `explain_type`(string|null, optional): 内容書式（`plane` / `tex`）。省略時は `null`
   - `explain`(string|null)
 - **処理**:
   - `study.lectures`へ追加
@@ -95,6 +95,7 @@
   - ルート(`pid is null`)から子孫を再帰取得(`is_deleted = false`)
 - **Output(JSON)**:
   - `{"lid","ttl","typ","exp","chd":[同構造...]}` の再帰構造
+  - `typ`(string|null): `study.lectures.explain_type`（`plane` / `tex` / `null`）
 
 ## C系 設問操作
 

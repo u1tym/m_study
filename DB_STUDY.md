@@ -25,7 +25,7 @@
   - `pid`(int, null): 親レクチャID。`null`は最上位(講義)
   - `dorder`(int, not null): 表示順
   - `title`(text, null): タイトル
-  - `explain_type`(text, null): 内容書式
+  - `explain_type`(text, null): 内容書式（`plane`, `tex`, `null`）
   - `explain`(text, null): 内容
   - `is_deleted`(bool, not null, default false): 論理削除
 - **外部キー**:
